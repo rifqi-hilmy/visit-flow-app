@@ -61,6 +61,9 @@ export function VisitActionModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="visit-action-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#17191c]/45 p-4"
     >
       <div className="w-full max-w-md rounded-[12px] border border-[#dedad0] bg-white shadow-xl">

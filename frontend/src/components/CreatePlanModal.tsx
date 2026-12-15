@@ -121,6 +121,9 @@ export function CreatePlanModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#17191c]/45 p-4"
     >
       <div className="w-full max-w-lg rounded-[12px] border border-[#dedad0] bg-white shadow-xl">
