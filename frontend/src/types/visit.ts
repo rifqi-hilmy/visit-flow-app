@@ -9,6 +9,16 @@ export interface User {
   role: UserRole;
 }
 
+export interface EntityOption {
+  id: string;
+  name: string;
+  type: string;
+  segment: Segment;
+  region: string;
+  source: 'MASTER' | 'HISTORY_FALLBACK';
+  displayLabel: string;
+}
+
 export interface VisitActivity {
   id: string;
   entityId: string;

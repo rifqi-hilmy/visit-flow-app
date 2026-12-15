@@ -38,3 +38,19 @@ export const entitiesQuerySchema = z.object({
   segment: z.enum(['B2G', 'B2B'], { message: 'Segmen harus B2G atau B2B' }).optional(),
   search: z.string().trim().max(100, 'Kata kunci pencarian terlalu panjang').optional(),
 });
+
+export const createActivitySchema = z.object({
+  entityId: z.string().trim().min(1, 'Entitas wajib dipilih'),
+  segment: z.enum(['B2G', 'B2B'], { message: 'Segmen wajib dipilih (B2G atau B2B)' }),
+  visitDate: z
+    .string()
+    .trim()
+    .min(1, 'Tanggal kunjungan wajib diisi')
+    .refine(isValidIsoDate, 'Format tanggal kunjungan harus YYYY-MM-DD'),
+  salesName: z
+    .string()
+    .trim()
+    .min(2, 'Nama Sales minimal 2 karakter')
+    .max(80, 'Nama Sales maksimal 80 karakter')
+    .optional(),
+});

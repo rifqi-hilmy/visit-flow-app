@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LogOut, MapPin, UserCheck } from 'lucide-react';
+import { CheckCircle2, LogOut, MapPin, Plus, UserCheck } from 'lucide-react';
 import { ApiError, fetchActivities } from '../api/client';
 import { ActivityList } from '../components/ActivityList';
+import { CreatePlanModal } from '../components/CreatePlanModal';
 import { FilterBar } from '../components/FilterBar';
 import { SummaryStrip } from '../components/SummaryStrip';
 import { useAuth } from '../context/AuthContext';
@@ -28,6 +29,9 @@ export function DashboardPage() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   const dateRangeError =
     filters.from && filters.to && filters.from > filters.to
@@ -78,9 +82,21 @@ export function DashboardPage() {
     loadActivities();
   }, [loadActivities]);
 
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   const hasActiveFilters = Boolean(
     filters.segment || filters.status || filters.from || filters.to || filters.search.trim(),
   );
+
+  function handleCreated(created: VisitActivity) {
+    setShowCreateModal(false);
+    setToast(`Rencana kunjungan ke ${created.entityName} (${created.salesName}) disimpan.`);
+    loadActivities();
+  }
 
   return (
     <div className="min-h-screen bg-[#f6f5f0] text-[#17191c]">
@@ -113,6 +129,15 @@ export function DashboardPage() {
 
             <button
               type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0e5a56] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#0a4643] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0e5a56]"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Tambah Rencana</span>
+            </button>
+
+            <button
+              type="button"
               onClick={logout}
               aria-label="Keluar dari akun"
               className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#dedad0] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#545861] transition-colors hover:bg-[#efede6] hover:text-[#17191c]"
@@ -125,6 +150,26 @@ export function DashboardPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 space-y-5">
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-between gap-3 rounded-[8px] border border-[#a7f3d0] bg-[#ecfdf5] px-4 py-2.5 text-sm text-[#065f46]"
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
+              <span>{toast}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="text-xs font-semibold hover:underline"
+            >
+              Tutup
+            </button>
+          </div>
+        )}
+
         <SummaryStrip
           summary={summary}
           loading={loading}
@@ -145,8 +190,17 @@ export function DashboardPage() {
           hasActiveFilters={hasActiveFilters}
           onRetry={loadActivities}
           onResetFilters={() => setFilters(INITIAL_FILTERS)}
+          onOpenCreate={() => setShowCreateModal(true)}
         />
       </main>
+
+      {showCreateModal && (
+        <CreatePlanModal
+          defaultSalesName={user?.name ?? ''}
+          onClose={() => setShowCreateModal(false)}
+          onCreated={handleCreated}
+        />
+      )}
     </div>
   );
 }

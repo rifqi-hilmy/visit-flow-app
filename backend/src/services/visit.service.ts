@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type {
   ActivitySummary,
   Entity,
   EntityOption,
+  PublicUser,
   Segment,
   VisitActivity,
   VisitStatus,
@@ -213,4 +215,72 @@ export function listEntities(db: DatabaseSync, filters: EntityFilters): EntityOp
   return deduplicateEntities(
     historyRows.map((row) => ({ ...row, source: 'HISTORY_FALLBACK' as const })),
   );
+}
+
+function resolveEntityById(db: DatabaseSync, entityId: string): Entity | null {
+  const master = db
+    .prepare('SELECT id, name, type, segment, region FROM entities WHERE id = ?')
+    .get(entityId) as EntityRow | undefined;
+  if (master) return master;
+
+  const fromHistory = db
+    .prepare(
+      `SELECT entity_id AS id, entity_name AS name, entity_type AS type, segment, region
+       FROM visit_activities
+       WHERE entity_id = ?
+       LIMIT 1`,
+    )
+    .get(entityId) as EntityRow | undefined;
+  return fromHistory ?? null;
+}
+
+export function createActivity(
+  db: DatabaseSync,
+  input: {
+    entityId: string;
+    segment: Segment;
+    visitDate: string;
+    salesName?: string;
+  },
+  user: PublicUser,
+): VisitActivity {
+  const entity = resolveEntityById(db, input.entityId);
+  if (!entity) {
+    throw new AppError(404, 'ENTITY_NOT_FOUND', 'Entitas yang dipilih tidak ditemukan');
+  }
+
+  const now = new Date().toISOString();
+  const id = `act-${randomUUID().slice(0, 8)}`;
+  const salesName = input.salesName?.trim() || user.name;
+
+  db.prepare(
+    `INSERT INTO visit_activities (
+      id, entity_id, entity_name, entity_type, segment, region,
+      visit_date, status, sales_name, created_by_user_id, visited_at, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    id,
+    entity.id,
+    entity.name,
+    entity.type,
+    input.segment,
+    entity.region,
+    input.visitDate,
+    'NOT_VISITED',
+    salesName,
+    user.id,
+    null,
+    now,
+    now,
+  );
+
+  const created = db
+    .prepare(
+      `SELECT id, entity_id, entity_name, entity_type, segment, region,
+              visit_date, status, sales_name, created_by_user_id, visited_at, created_at, updated_at
+       FROM visit_activities WHERE id = ?`,
+    )
+    .get(id) as unknown as ActivityRow;
+
+  return mapActivityRow(created);
 }

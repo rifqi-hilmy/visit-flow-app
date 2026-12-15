@@ -1,6 +1,8 @@
 import type {
   ActivityFilters,
   ActivitySummary,
+  EntityOption,
+  Segment,
   User,
   VisitActivity,
 } from '../types/visit';
@@ -106,4 +108,27 @@ export async function fetchActivities(
 
   const qs = params.toString();
   return requestJson(`/api/activities${qs ? `?${qs}` : ''}`);
+}
+
+export async function createActivity(input: {
+  entityId: string;
+  segment: Segment;
+  visitDate: string;
+  salesName: string;
+}): Promise<{ data: VisitActivity }> {
+  return requestJson('/api/activities', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchEntities(params: {
+  segment?: '' | Segment;
+  search?: string;
+}): Promise<{ data: EntityOption[] }> {
+  const qs = new URLSearchParams();
+  if (params.segment) qs.set('segment', params.segment);
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  const query = qs.toString();
+  return requestJson(`/api/entities${query ? `?${query}` : ''}`);
 }
