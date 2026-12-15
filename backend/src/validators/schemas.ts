@@ -54,3 +54,22 @@ export const createActivitySchema = z.object({
     .max(80, 'Nama Sales maksimal 80 karakter')
     .optional(),
 });
+
+export const updateActivitySchema = z.object({
+  status: z.enum(['NOT_VISITED', 'VISITED'], {
+    message: 'Status harus NOT_VISITED atau VISITED',
+  }),
+  salesName: z
+    .string()
+    .trim()
+    .min(2, 'Nama Sales minimal 2 karakter')
+    .max(80, 'Nama Sales maksimal 80 karakter')
+    .optional(),
+});
+
+export const activityIdParamSchema = z.object({
+  id: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z0-9_-]{3,50}$/, 'Format ID aktivitas tidak valid'),
+});

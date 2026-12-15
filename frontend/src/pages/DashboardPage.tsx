@@ -5,6 +5,7 @@ import { ActivityList } from '../components/ActivityList';
 import { CreatePlanModal } from '../components/CreatePlanModal';
 import { FilterBar } from '../components/FilterBar';
 import { SummaryStrip } from '../components/SummaryStrip';
+import { VisitActionModal } from '../components/VisitActionModal';
 import { useAuth } from '../context/AuthContext';
 import type { ActivityFilters, ActivitySummary, VisitActivity } from '../types/visit';
 
@@ -31,6 +32,7 @@ export function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState<VisitActivity | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const dateRangeError =
@@ -95,6 +97,14 @@ export function DashboardPage() {
   function handleCreated(created: VisitActivity) {
     setShowCreateModal(false);
     setToast(`Rencana kunjungan ke ${created.entityName} (${created.salesName}) disimpan.`);
+    loadActivities();
+  }
+
+  function handleUpdated(updated: VisitActivity) {
+    setSelectedActivity(null);
+    setToast(
+      `Status ${updated.entityName} diubah menjadi ${updated.status} oleh ${updated.salesName}.`,
+    );
     loadActivities();
   }
 
@@ -191,6 +201,7 @@ export function DashboardPage() {
           onRetry={loadActivities}
           onResetFilters={() => setFilters(INITIAL_FILTERS)}
           onOpenCreate={() => setShowCreateModal(true)}
+          onSelectActivity={setSelectedActivity}
         />
       </main>
 
@@ -199,6 +210,15 @@ export function DashboardPage() {
           defaultSalesName={user?.name ?? ''}
           onClose={() => setShowCreateModal(false)}
           onCreated={handleCreated}
+        />
+      )}
+
+      {selectedActivity && (
+        <VisitActionModal
+          activity={selectedActivity}
+          defaultSalesName={user?.name ?? ''}
+          onClose={() => setSelectedActivity(null)}
+          onUpdated={handleUpdated}
         />
       )}
     </div>

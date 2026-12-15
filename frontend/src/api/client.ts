@@ -5,6 +5,7 @@ import type {
   Segment,
   User,
   VisitActivity,
+  VisitStatus,
 } from '../types/visit';
 
 const TOKEN_STORAGE_KEY = 'visit_flow_token';
@@ -118,6 +119,16 @@ export async function createActivity(input: {
 }): Promise<{ data: VisitActivity }> {
   return requestJson('/api/activities', {
     method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateActivityStatus(
+  id: string,
+  input: { status: VisitStatus; salesName?: string },
+): Promise<{ data: VisitActivity }> {
+  return requestJson(`/api/activities/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
     body: JSON.stringify(input),
   });
 }

@@ -284,3 +284,37 @@ export function createActivity(
 
   return mapActivityRow(created);
 }
+
+export function updateActivityStatus(
+  db: DatabaseSync,
+  id: string,
+  input: { status: VisitStatus; salesName?: string },
+): VisitActivity {
+  const existing = db
+    .prepare('SELECT id, sales_name FROM visit_activities WHERE id = ?')
+    .get(id) as { id: string; sales_name: string } | undefined;
+
+  if (!existing) {
+    throw new AppError(404, 'ACTIVITY_NOT_FOUND', 'Rencana kunjungan tidak ditemukan');
+  }
+
+  const now = new Date().toISOString();
+  const visitedAt = input.status === 'VISITED' ? now : null;
+  const salesName = input.salesName?.trim() || existing.sales_name;
+
+  db.prepare(
+    `UPDATE visit_activities
+     SET status = ?, sales_name = ?, visited_at = ?, updated_at = ?
+     WHERE id = ?`,
+  ).run(input.status, salesName, visitedAt, now, id);
+
+  const updated = db
+    .prepare(
+      `SELECT id, entity_id, entity_name, entity_type, segment, region,
+              visit_date, status, sales_name, created_by_user_id, visited_at, created_at, updated_at
+       FROM visit_activities WHERE id = ?`,
+    )
+    .get(id) as unknown as ActivityRow;
+
+  return mapActivityRow(updated);
+}
