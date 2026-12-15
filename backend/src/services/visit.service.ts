@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type {
   ActivitySummary,
   Entity,
@@ -8,7 +6,10 @@ import type {
   Segment,
   VisitActivity,
   VisitStatus,
-} from '../types.js';
+} from "../types.js";
+import type { DatabaseSync, SQLInputValue } from "node:sqlite";
+
+import { randomUUID } from "node:crypto";
 
 interface EntityRow {
   id: string;
@@ -88,19 +89,19 @@ export function listActivities(
   const params: SQLInputValue[] = [];
 
   if (filters.segment) {
-    conditions.push('segment = ?');
+    conditions.push("segment = ?");
     params.push(filters.segment);
   }
   if (filters.status) {
-    conditions.push('status = ?');
+    conditions.push("status = ?");
     params.push(filters.status);
   }
   if (filters.from) {
-    conditions.push('visit_date >= ?');
+    conditions.push("visit_date >= ?");
     params.push(filters.from);
   }
   if (filters.to) {
-    conditions.push('visit_date <= ?');
+    conditions.push("visit_date <= ?");
     params.push(filters.to);
   }
   if (filters.search) {
@@ -108,7 +109,8 @@ export function listActivities(
     params.push(`%${escapeLike(filters.search)}%`);
   }
 
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  const whereClause =
+    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const rows = db
     .prepare(
       `SELECT id, entity_id, entity_name, entity_type, segment, region,
@@ -120,7 +122,7 @@ export function listActivities(
     .all(...params) as unknown as ActivityRow[];
 
   const data = rows.map(mapActivityRow);
-  const visited = data.filter((item) => item.status === 'VISITED').length;
+  const visited = data.filter((item) => item.status === "VISITED").length;
 
   return {
     data,
@@ -132,7 +134,10 @@ export function listActivities(
   };
 }
 
-function buildEntityWhere(filters: EntityFilters, nameColumn: string): {
+function buildEntityWhere(
+  filters: EntityFilters,
+  nameColumn: string,
+): {
   whereClause: string;
   params: SQLInputValue[];
 } {
@@ -140,7 +145,7 @@ function buildEntityWhere(filters: EntityFilters, nameColumn: string): {
   const params: SQLInputValue[] = [];
 
   if (filters.segment) {
-    conditions.push('segment = ?');
+    conditions.push("segment = ?");
     params.push(filters.segment);
   }
   if (filters.search) {
@@ -149,17 +154,18 @@ function buildEntityWhere(filters: EntityFilters, nameColumn: string): {
   }
 
   return {
-    whereClause: conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '',
+    whereClause:
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "",
     params,
   };
 }
 
 function deduplicateEntities(
-  rows: Array<Entity & { source: 'MASTER' | 'HISTORY_FALLBACK' }>,
+  rows: Array<Entity & { source: "MASTER" | "HISTORY_FALLBACK" }>,
 ): EntityOption[] {
   const seenIds = new Set<string>();
   const seenSignatures = new Set<string>();
-  const unique: Array<Entity & { source: 'MASTER' | 'HISTORY_FALLBACK' }> = [];
+  const unique: Array<Entity & { source: "MASTER" | "HISTORY_FALLBACK" }> = [];
 
   for (const row of rows) {
     const signature = `${row.name.trim().toLowerCase()}|${row.type.trim().toLowerCase()}|${row.segment}`;
@@ -178,16 +184,22 @@ function deduplicateEntities(
   }
 
   return unique.map((item) => {
-    const hasSimilarName = (nameCounts.get(item.name.trim().toLowerCase()) ?? 0) > 1;
+    const hasSimilarName =
+      (nameCounts.get(item.name.trim().toLowerCase()) ?? 0) > 1;
     return {
       ...item,
-      displayLabel: hasSimilarName ? `${item.name} (${item.type})` : `${item.name} — ${item.type}`,
+      displayLabel: hasSimilarName
+        ? `${item.name} (${item.type})`
+        : `${item.name} — ${item.type}`,
     };
   });
 }
 
-export function listEntities(db: DatabaseSync, filters: EntityFilters): EntityOption[] {
-  const masterFilter = buildEntityWhere(filters, 'name');
+export function listEntities(
+  db: DatabaseSync,
+  filters: EntityFilters,
+): EntityOption[] {
+  const masterFilter = buildEntityWhere(filters, "name");
   const masterRows = db
     .prepare(
       `SELECT id, name, type, segment, region
@@ -198,11 +210,12 @@ export function listEntities(db: DatabaseSync, filters: EntityFilters): EntityOp
     .all(...masterFilter.params) as unknown as EntityRow[];
 
   if (masterRows.length > 0) {
-    return deduplicateEntities(masterRows.map((row) => ({ ...row, source: 'MASTER' as const })));
+    return deduplicateEntities(
+      masterRows.map((row) => ({ ...row, source: "MASTER" as const })),
+    );
   }
 
-  // Fallback to distinct entities from visit history when master data has no match.
-  const historyFilter = buildEntityWhere(filters, 'entity_name');
+  const historyFilter = buildEntityWhere(filters, "entity_name");
   const historyRows = db
     .prepare(
       `SELECT DISTINCT entity_id AS id, entity_name AS name, entity_type AS type, segment, region
@@ -213,13 +226,15 @@ export function listEntities(db: DatabaseSync, filters: EntityFilters): EntityOp
     .all(...historyFilter.params) as unknown as EntityRow[];
 
   return deduplicateEntities(
-    historyRows.map((row) => ({ ...row, source: 'HISTORY_FALLBACK' as const })),
+    historyRows.map((row) => ({ ...row, source: "HISTORY_FALLBACK" as const })),
   );
 }
 
 function resolveEntityById(db: DatabaseSync, entityId: string): Entity | null {
   const master = db
-    .prepare('SELECT id, name, type, segment, region FROM entities WHERE id = ?')
+    .prepare(
+      "SELECT id, name, type, segment, region FROM entities WHERE id = ?",
+    )
     .get(entityId) as EntityRow | undefined;
   if (master) return master;
 
@@ -246,7 +261,11 @@ export function createActivity(
 ): VisitActivity {
   const entity = resolveEntityById(db, input.entityId);
   if (!entity) {
-    throw new AppError(404, 'ENTITY_NOT_FOUND', 'Entitas yang dipilih tidak ditemukan');
+    throw new AppError(
+      404,
+      "ENTITY_NOT_FOUND",
+      "Entitas yang dipilih tidak ditemukan",
+    );
   }
 
   const now = new Date().toISOString();
@@ -266,7 +285,7 @@ export function createActivity(
     input.segment,
     entity.region,
     input.visitDate,
-    'NOT_VISITED',
+    "NOT_VISITED",
     salesName,
     user.id,
     null,
@@ -291,15 +310,19 @@ export function updateActivityStatus(
   input: { status: VisitStatus; salesName?: string },
 ): VisitActivity {
   const existing = db
-    .prepare('SELECT id, sales_name FROM visit_activities WHERE id = ?')
+    .prepare("SELECT id, sales_name FROM visit_activities WHERE id = ?")
     .get(id) as { id: string; sales_name: string } | undefined;
 
   if (!existing) {
-    throw new AppError(404, 'ACTIVITY_NOT_FOUND', 'Rencana kunjungan tidak ditemukan');
+    throw new AppError(
+      404,
+      "ACTIVITY_NOT_FOUND",
+      "Rencana kunjungan tidak ditemukan",
+    );
   }
 
   const now = new Date().toISOString();
-  const visitedAt = input.status === 'VISITED' ? now : null;
+  const visitedAt = input.status === "VISITED" ? now : null;
   const salesName = input.salesName?.trim() || existing.sales_name;
 
   db.prepare(
