@@ -124,15 +124,15 @@ export function CreatePlanModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17191c]/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
     >
-      <div className="w-full max-w-lg rounded-[12px] border border-[#dedad0] bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-[#efede6] px-5 py-4">
+      <div className="w-full max-w-lg rounded-[12px] border border-border bg-surface shadow-xl">
+        <div className="flex items-center justify-between border-b border-subtle px-5 py-4">
           <div>
-            <h2 id="create-modal-title" className="text-base font-bold text-[#17191c]">
+            <h2 id="create-modal-title" className="text-base font-bold text-ink">
               Tambah Rencana Kunjungan
             </h2>
-            <p className="text-xs text-[#545861]">
+            <p className="text-xs text-secondary">
               Jadwalkan kunjungan baru untuk tim sales lapangan
             </p>
           </div>
@@ -140,7 +140,7 @@ export function CreatePlanModal({
             type="button"
             aria-label="Tutup modal"
             onClick={onClose}
-            className="rounded-[6px] p-1.5 text-[#545861] hover:bg-[#efede6] hover:text-[#17191c]"
+            className="rounded-[6px] p-1.5 text-secondary hover:bg-subtle hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -150,7 +150,7 @@ export function CreatePlanModal({
           {formError && (
             <div
               role="alert"
-              className="rounded-[6px] border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-sm text-[#991b1b]"
+              className="rounded-[6px] border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-dark"
             >
               {formError}
             </div>
@@ -158,15 +158,15 @@ export function CreatePlanModal({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="entity-search" className="text-sm font-medium text-[#17191c]">
-                Cari &amp; Pilih Entitas <span className="text-[#b91c1c]">*</span>
+              <label htmlFor="entity-search" className="text-sm font-medium text-ink">
+                Cari &amp; Pilih Entitas <span className="text-danger">*</span>
               </label>
-              <label className="inline-flex items-center gap-1.5 text-xs text-[#545861] cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-xs text-secondary cursor-pointer">
                 <input
                   type="checkbox"
                   checked={filterBySegment}
                   onChange={(e) => setFilterBySegment(e.target.checked)}
-                  className="accent-[#0e5a56]"
+                  className="accent-primary"
                 />
                 Filter sesuai segmen ({segment})
               </label>
@@ -174,7 +174,7 @@ export function CreatePlanModal({
 
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8b8e94]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
                 aria-hidden="true"
               />
               <input
@@ -183,12 +183,12 @@ export function CreatePlanModal({
                 value={entitySearch}
                 onChange={(e) => setEntitySearch(e.target.value)}
                 placeholder="Ketik nama entitas (mis: Melati, Sinar, Arsip)..."
-                className="w-full rounded-[6px] border border-[#dedad0] bg-[#faf9f5] pl-9 pr-3 py-2 text-sm text-[#17191c] placeholder:text-[#8b8e94] focus:border-[#0e5a56] focus:bg-white focus:outline-none"
+                className="w-full rounded-[6px] border border-border bg-surface-muted pl-9 pr-3 py-2 text-sm text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:outline-none"
               />
             </div>
 
             {entitiesError ? (
-              <p className="text-xs text-[#b91c1c]">{entitiesError}</p>
+              <p className="text-xs text-danger">{entitiesError}</p>
             ) : (
               <select
                 id="create-entity"
@@ -196,7 +196,7 @@ export function CreatePlanModal({
                 value={entityId}
                 disabled={loadingEntities || entities.length === 0}
                 onChange={(e) => handleSelectEntity(e.target.value)}
-                className="w-full rounded-[6px] border border-[#dedad0] bg-white px-3 py-2 text-sm text-[#17191c] focus:border-[#0e5a56] focus:outline-none focus:ring-2 focus:ring-[#0e5a56]/20 disabled:bg-[#efede6]"
+                className="w-full rounded-[6px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-subtle"
               >
                 {loadingEntities && <option value="">Memuat entitas...</option>}
                 {!loadingEntities && entities.length === 0 && (
@@ -213,39 +213,39 @@ export function CreatePlanModal({
             )}
 
             {selectedEntity?.source === 'HISTORY_FALLBACK' && (
-              <p className="inline-flex items-center gap-1.5 text-xs text-[#0e5a56]">
+              <p className="inline-flex items-center gap-1.5 text-xs text-primary">
                 <History className="h-3.5 w-3.5" aria-hidden="true" />
                 Diambil otomatis dari riwayat kunjungan (fallback master data).
               </p>
             )}
 
             {fieldErrors.entityId && (
-              <p className="text-xs text-[#b91c1c]">{fieldErrors.entityId}</p>
+              <p className="text-xs text-danger">{fieldErrors.entityId}</p>
             )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="create-segment" className="block text-sm font-medium text-[#17191c]">
-                Segmen <span className="text-[#b91c1c]">*</span>
+              <label htmlFor="create-segment" className="block text-sm font-medium text-ink">
+                Segmen <span className="text-danger">*</span>
               </label>
               <select
                 id="create-segment"
                 value={segment}
                 onChange={(e) => setSegment(e.target.value as Segment)}
-                className="w-full rounded-[6px] border border-[#dedad0] bg-white px-3 py-2 text-sm text-[#17191c] focus:border-[#0e5a56] focus:outline-none"
+                className="w-full rounded-[6px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none"
               >
                 <option value="B2G">B2G</option>
                 <option value="B2B">B2B</option>
               </select>
               {fieldErrors.segment && (
-                <p className="text-xs text-[#b91c1c]">{fieldErrors.segment}</p>
+                <p className="text-xs text-danger">{fieldErrors.segment}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="create-date" className="block text-sm font-medium text-[#17191c]">
-                Tanggal Kunjungan <span className="text-[#b91c1c]">*</span>
+              <label htmlFor="create-date" className="block text-sm font-medium text-ink">
+                Tanggal Kunjungan <span className="text-danger">*</span>
               </label>
               <input
                 id="create-date"
@@ -255,17 +255,17 @@ export function CreatePlanModal({
                   setVisitDate(e.target.value);
                   setFieldErrors((prev) => ({ ...prev, visitDate: '' }));
                 }}
-                className="w-full font-mono-data rounded-[6px] border border-[#dedad0] bg-white px-3 py-2 text-sm text-[#17191c] focus:border-[#0e5a56] focus:outline-none"
+                className="w-full font-mono-data rounded-[6px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none"
               />
               {fieldErrors.visitDate && (
-                <p className="text-xs text-[#b91c1c]">{fieldErrors.visitDate}</p>
+                <p className="text-xs text-danger">{fieldErrors.visitDate}</p>
               )}
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="create-sales" className="block text-sm font-medium text-[#17191c]">
-              Nama Sales Bertugas <span className="text-[#b91c1c]">*</span>
+            <label htmlFor="create-sales" className="block text-sm font-medium text-ink">
+              Nama Sales Bertugas <span className="text-danger">*</span>
             </label>
             <input
               id="create-sales"
@@ -276,25 +276,25 @@ export function CreatePlanModal({
                 setFieldErrors((prev) => ({ ...prev, salesName: '' }));
               }}
               placeholder="Nama sales lapangan"
-              className="w-full rounded-[6px] border border-[#dedad0] bg-white px-3 py-2 text-sm text-[#17191c] focus:border-[#0e5a56] focus:outline-none"
+              className="w-full rounded-[6px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none"
             />
             {fieldErrors.salesName && (
-              <p className="text-xs text-[#b91c1c]">{fieldErrors.salesName}</p>
+              <p className="text-xs text-danger">{fieldErrors.salesName}</p>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#efede6]">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-subtle">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[6px] border border-[#dedad0] bg-white px-4 py-2 text-sm font-medium text-[#17191c] hover:bg-[#efede6]"
+              className="rounded-[6px] border border-border bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-subtle"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-[6px] bg-[#0e5a56] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a4643] disabled:opacity-60"
+              className="rounded-[6px] bg-primary px-4 py-2 text-sm font-semibold text-surface hover:bg-primary-hover disabled:opacity-60"
             >
               {submitting ? 'Menyimpan...' : 'Simpan Rencana'}
             </button>

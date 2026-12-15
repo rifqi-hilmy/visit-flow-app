@@ -7,8 +7,8 @@ function AppShell() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#f6f5f0] flex items-center justify-center p-4">
-        <div className="rounded-[10px] border border-[#dedad0] bg-white px-6 py-4 text-sm font-medium text-[#545861]">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="rounded-[10px] border border-border bg-surface px-6 py-4 text-sm font-medium text-secondary">
           Memverifikasi sesi Visit Flow...
         </div>
       </div>

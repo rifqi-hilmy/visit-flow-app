@@ -1,21 +1,61 @@
 @import "tailwindcss";
 
-:root {
-  --bg-canvas: #f6f5f0;
-  --bg-surface: #ffffff;
-  --bg-subtle: #efede6;
-  --border-ink: #dedad0;
-  --text-primary: #17191c;
-  --text-secondary: #545861;
-  --accent-teal: #0e5a56;
-  --accent-teal-hover: #0a4643;
+@theme {
+  --color-canvas: #f6f5f0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #faf9f5;
+  --color-subtle: #efede6;
+  --color-border: #dedad0;
+  --color-border-strong: #cbc6b8;
+
+  --color-ink: #17191c;
+  --color-ink-soft: #3a3d45;
+  --color-secondary: #545861;
+  --color-muted: #8b8e94;
+
+  --color-primary: #0e5a56;
+  --color-primary-hover: #0a4643;
+
+  --color-visited: #0f7b55;
+  --color-visited-dark: #0c593e;
+  --color-visited-sub: #2b6c53;
+  --color-visited-bg: #f4fbf7;
+  --color-visited-soft: #e5f5ed;
+  --color-visited-tint: #dff3e9;
+  --color-visited-border: #cde8dc;
+
+  --color-pending: #b45309;
+  --color-pending-dark: #92400e;
+  --color-pending-sub: #9a5c1d;
+  --color-pending-bg: #fffaf0;
+  --color-pending-soft: #fef3c7;
+  --color-pending-tint: #fdeccd;
+  --color-pending-border: #f2dcba;
+
+  --color-b2g: #1d4ed8;
+  --color-b2g-bg: #eff6ff;
+  --color-b2g-border: #bfdbfe;
+
+  --color-b2b: #7c5319;
+  --color-b2b-bg: #f8f2e4;
+  --color-b2b-border: #e5d5b5;
+
+  --color-danger: #b91c1c;
+  --color-danger-dark: #991b1b;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  --color-toast: #059669;
+  --color-toast-dark: #065f46;
+  --color-toast-bg: #ecfdf5;
+  --color-toast-border: #a7f3d0;
 }
 
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -35,7 +75,12 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #ece9e0 25%, #f5f3ec 50%, #ece9e0 75%);
+  background: linear-gradient(
+    90deg,
+    var(--color-subtle) 25%,
+    var(--color-surface-muted) 50%,
+    var(--color-subtle) 75%
+  );
   background-size: 800px 100%;
   animation: shimmer 1.4s infinite linear;
 }

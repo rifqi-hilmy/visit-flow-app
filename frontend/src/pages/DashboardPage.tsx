@@ -109,18 +109,18 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f5f0] text-[#17191c]">
-      <header className="sticky top-0 z-30 border-b border-[#dedad0] bg-white/95 backdrop-blur-xs">
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-xs">
         <div className="mx-auto max-w-6xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[#0e5a56] text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-primary text-surface">
               <MapPin className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-base font-bold leading-tight text-[#17191c]">
+              <h1 className="text-base font-bold leading-tight text-ink">
                 Visit Flow
               </h1>
-              <p className="text-xs text-[#545861]">
+              <p className="text-xs text-secondary">
                 Monitoring &amp; Rencana Kunjungan Lapangan
               </p>
             </div>
@@ -128,10 +128,10 @@ export function DashboardPage() {
 
           <div className="flex items-center gap-2.5">
             {user && (
-              <div className="hidden sm:flex items-center gap-2 rounded-[6px] border border-[#dedad0] bg-[#faf9f5] px-3 py-1.5 text-xs">
-                <UserCheck className="h-3.5 w-3.5 text-[#0e5a56]" aria-hidden="true" />
-                <span className="font-semibold text-[#17191c]">{user.name}</span>
-                <span className="font-mono-data text-[10px] rounded bg-[#efede6] px-1.5 py-0.5 text-[#545861]">
+              <div className="hidden sm:flex items-center gap-2 rounded-[6px] border border-border bg-surface-muted px-3 py-1.5 text-xs">
+                <UserCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span className="font-semibold text-ink">{user.name}</span>
+                <span className="font-mono-data text-[10px] rounded bg-subtle px-1.5 py-0.5 text-secondary">
                   {user.role}
                 </span>
               </div>
@@ -140,7 +140,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0e5a56] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#0a4643] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0e5a56]"
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-primary px-3.5 py-2 text-xs sm:text-sm font-semibold text-surface transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Tambah Rencana</span>
@@ -150,7 +150,7 @@ export function DashboardPage() {
               type="button"
               onClick={logout}
               aria-label="Keluar dari akun"
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#dedad0] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#545861] transition-colors hover:bg-[#efede6] hover:text-[#17191c]"
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-3 py-2 text-xs sm:text-sm font-medium text-secondary transition-colors hover:bg-subtle hover:text-ink"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Keluar</span>
@@ -164,10 +164,10 @@ export function DashboardPage() {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-between gap-3 rounded-[8px] border border-[#a7f3d0] bg-[#ecfdf5] px-4 py-2.5 text-sm text-[#065f46]"
+            className="flex items-center justify-between gap-3 rounded-[8px] border border-toast-border bg-toast-bg px-4 py-2.5 text-sm text-toast-dark"
           >
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-toast" aria-hidden="true" />
               <span>{toast}</span>
             </div>
             <button

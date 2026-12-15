@@ -28,8 +28,8 @@ interface ActivityListProps {
 function SegmentBadge({ segment }: { segment: VisitActivity['segment'] }) {
   const styles =
     segment === 'B2G'
-      ? 'border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]'
-      : 'border-[#e5d5b5] bg-[#f8f2e4] text-[#7c5319]';
+      ? 'border-b2g-border bg-b2g-bg text-b2g'
+      : 'border-b2b-border bg-b2b-bg text-b2b';
   return (
     <span
       className={`inline-flex items-center rounded-[5px] border px-2 py-0.5 font-mono-data text-[11px] font-semibold ${styles}`}
@@ -45,8 +45,8 @@ function StatusBadge({ status }: { status: VisitActivity['status'] }) {
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-data text-[11px] font-semibold ${
         isVisited
-          ? 'bg-[#e5f5ed] text-[#0f7b55]'
-          : 'bg-[#fef3c7] text-[#b45309]'
+          ? 'bg-visited-soft text-visited'
+          : 'bg-pending-soft text-pending'
       }`}
     >
       {isVisited ? (
@@ -74,12 +74,12 @@ export function ActivityList({
       <div
         aria-busy="true"
         aria-label="Memuat daftar rencana kunjungan"
-        className="rounded-[10px] border border-[#dedad0] bg-white p-4 space-y-3"
+        className="rounded-[10px] border border-border bg-surface p-4 space-y-3"
       >
         {[0, 1, 2, 3, 4].map((idx) => (
           <div
             key={idx}
-            className="grid grid-cols-12 gap-3 items-center py-2.5 border-b border-[#efede6] last:border-b-0"
+            className="grid grid-cols-12 gap-3 items-center py-2.5 border-b border-subtle last:border-b-0"
           >
             <div className="col-span-4 h-4 rounded skeleton-shimmer" />
             <div className="col-span-2 h-4 rounded skeleton-shimmer" />
@@ -96,21 +96,21 @@ export function ActivityList({
     return (
       <div
         role="alert"
-        className="rounded-[10px] border border-[#fecaca] bg-white p-8 text-center space-y-3"
+        className="rounded-[10px] border border-danger-border bg-surface p-8 text-center space-y-3"
       >
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#fef2f2] text-[#b91c1c]">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-danger-bg text-danger">
           <AlertTriangle className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-base font-semibold text-[#17191c]">
+          <h3 className="text-base font-semibold text-ink">
             Gagal Memuat Data Kunjungan
           </h3>
-          <p className="text-sm text-[#545861] max-w-md mx-auto">{error}</p>
+          <p className="text-sm text-secondary max-w-md mx-auto">{error}</p>
         </div>
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-2 rounded-[6px] bg-[#0e5a56] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a4643] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0e5a56]"
+          className="inline-flex items-center gap-2 rounded-[6px] bg-primary px-4 py-2 text-sm font-semibold text-surface hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Coba Lagi
@@ -121,17 +121,17 @@ export function ActivityList({
 
   if (activities.length === 0) {
     return (
-      <div className="rounded-[10px] border border-dashed border-[#cbc6b8] bg-white p-10 text-center space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#efede6] text-[#545861]">
+      <div className="rounded-[10px] border border-dashed border-border-strong bg-surface p-10 text-center space-y-4">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-subtle text-secondary">
           <FolderSearch className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-base font-semibold text-[#17191c]">
+          <h3 className="text-base font-semibold text-ink">
             {hasActiveFilters
               ? 'Tidak Ada Kunjungan yang Cocok'
               : 'Belum Ada Rencana Kunjungan'}
           </h3>
-          <p className="text-sm text-[#545861] max-w-md mx-auto">
+          <p className="text-sm text-secondary max-w-md mx-auto">
             {hasActiveFilters
               ? 'Coba ubah kata kunci pencarian, segmen, status, atau rentang tanggal yang dipilih.'
               : 'Mulai jadwalkan kunjungan tim lapangan ke entitas B2G atau B2B.'}
@@ -142,7 +142,7 @@ export function ActivityList({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#dedad0] bg-[#faf9f5] px-4 py-2 text-sm font-medium text-[#17191c] hover:bg-[#efede6]"
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface-muted px-4 py-2 text-sm font-medium text-ink hover:bg-subtle"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Reset Semua Filter
@@ -152,7 +152,7 @@ export function ActivityList({
             <button
               type="button"
               onClick={onOpenCreate}
-              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0e5a56] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a4643]"
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-primary px-4 py-2 text-sm font-semibold text-surface hover:bg-primary-hover"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Tambah Rencana
@@ -164,11 +164,11 @@ export function ActivityList({
   }
 
   return (
-    <div className="rounded-[10px] border border-[#dedad0] bg-white overflow-hidden">
+    <div className="rounded-[10px] border border-border bg-surface overflow-hidden">
       <div className="hidden lg:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#dedad0] bg-[#faf9f5] text-[11px] font-semibold uppercase tracking-wider text-[#545861]">
+            <tr className="border-b border-border bg-surface-muted text-[11px] font-semibold uppercase tracking-wider text-secondary">
               <th className="py-3 px-4">Entitas</th>
               <th className="py-3 px-3">Segmen</th>
               <th className="py-3 px-3">Wilayah</th>
@@ -178,30 +178,30 @@ export function ActivityList({
               {onSelectActivity && <th className="py-3 px-4 text-right">Aksi</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#efede6] text-sm">
+          <tbody className="divide-y divide-subtle text-sm">
             {activities.map((item, idx) => (
               <tr
                 key={item.id}
                 style={{ animationDelay: `${Math.min(idx, 10) * 28}ms` }}
-                className="animate-row-enter transition-colors hover:bg-[#faf9f5]"
+                className="animate-row-enter transition-colors hover:bg-surface-muted"
               >
                 <td className="py-3.5 px-4">
-                  <div className="font-semibold text-[#17191c]">{item.entityName}</div>
-                  <div className="mt-0.5 text-xs text-[#545861] flex items-center gap-1.5">
-                    <Building2 className="h-3 w-3 text-[#8b8e94]" aria-hidden="true" />
+                  <div className="font-semibold text-ink">{item.entityName}</div>
+                  <div className="mt-0.5 text-xs text-secondary flex items-center gap-1.5">
+                    <Building2 className="h-3 w-3 text-muted" aria-hidden="true" />
                     <span>{item.entityType}</span>
                   </div>
                 </td>
                 <td className="py-3.5 px-3">
                   <SegmentBadge segment={item.segment} />
                 </td>
-                <td className="py-3.5 px-3 text-[#3a3d45]">{item.region}</td>
-                <td className="py-3.5 px-3 font-mono-data text-xs text-[#17191c]">
+                <td className="py-3.5 px-3 text-ink-soft">{item.region}</td>
+                <td className="py-3.5 px-3 font-mono-data text-xs text-ink">
                   {item.visitDate}
                 </td>
-                <td className="py-3.5 px-3 text-[#17191c]">
+                <td className="py-3.5 px-3 text-ink">
                   <span className="inline-flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-[#8b8e94]" aria-hidden="true" />
+                    <User className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                     {item.salesName}
                   </span>
                 </td>
@@ -213,7 +213,7 @@ export function ActivityList({
                     <button
                       type="button"
                       onClick={() => onSelectActivity(item)}
-                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#dedad0] bg-white px-3 py-1.5 text-xs font-semibold text-[#17191c] transition-colors hover:border-[#0e5a56] hover:text-[#0e5a56] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0e5a56]"
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <ClipboardEdit className="h-3.5 w-3.5" aria-hidden="true" />
                       {item.status === 'NOT_VISITED' ? 'Catat Kunjungan' : 'Ubah Status'}
@@ -226,28 +226,28 @@ export function ActivityList({
         </table>
       </div>
 
-      <div className="lg:hidden divide-y divide-[#efede6]">
+      <div className="lg:hidden divide-y divide-subtle">
         {activities.map((item) => (
           <article key={item.id} className="p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="font-semibold text-[#17191c]">{item.entityName}</h3>
-                <p className="text-xs text-[#545861]">{item.entityType}</p>
+                <h3 className="font-semibold text-ink">{item.entityName}</h3>
+                <p className="text-xs text-secondary">{item.entityType}</p>
               </div>
               <SegmentBadge segment={item.segment} />
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs text-[#545861]">
+            <div className="grid grid-cols-2 gap-2 text-xs text-secondary">
               <div className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-[#8b8e94]" aria-hidden="true" />
+                <MapPin className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                 <span>{item.region}</span>
               </div>
-              <div className="flex items-center gap-1.5 font-mono-data text-[#17191c]">
-                <Calendar className="h-3.5 w-3.5 text-[#8b8e94]" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 font-mono-data text-ink">
+                <Calendar className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                 <span>{item.visitDate}</span>
               </div>
-              <div className="col-span-2 flex items-center gap-1.5 text-[#17191c]">
-                <User className="h-3.5 w-3.5 text-[#8b8e94]" aria-hidden="true" />
+              <div className="col-span-2 flex items-center gap-1.5 text-ink">
+                <User className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                 <span>Sales: {item.salesName}</span>
               </div>
             </div>
@@ -258,7 +258,7 @@ export function ActivityList({
                 <button
                   type="button"
                   onClick={() => onSelectActivity(item)}
-                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#dedad0] bg-[#faf9f5] px-3 py-1.5 text-xs font-semibold text-[#17191c] hover:border-[#0e5a56] hover:text-[#0e5a56]"
+                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink hover:border-primary hover:text-primary"
                 >
                   <ClipboardEdit className="h-3.5 w-3.5" aria-hidden="true" />
                   {item.status === 'NOT_VISITED' ? 'Catat Kunjungan' : 'Ubah Status'}

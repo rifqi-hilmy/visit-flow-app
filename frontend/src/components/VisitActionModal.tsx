@@ -16,9 +16,7 @@ export function VisitActionModal({
   onClose,
   onUpdated,
 }: VisitActionModalProps) {
-  const [status, setStatus] = useState<VisitStatus>(
-    activity.status === 'NOT_VISITED' ? 'VISITED' : 'NOT_VISITED',
-  );
+  const [status, setStatus] = useState<VisitStatus>(activity.status);
   const [salesName, setSalesName] = useState(activity.salesName || defaultSalesName);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,21 +62,21 @@ export function VisitActionModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17191c]/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
     >
-      <div className="w-full max-w-md rounded-[12px] border border-[#dedad0] bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-[#efede6] px-5 py-4">
+      <div className="w-full max-w-md rounded-[12px] border border-border bg-surface shadow-xl">
+        <div className="flex items-center justify-between border-b border-subtle px-5 py-4">
           <div>
-            <h2 id="visit-action-title" className="text-base font-bold text-[#17191c]">
+            <h2 id="visit-action-title" className="text-base font-bold text-ink">
               Catat Hasil Kunjungan
             </h2>
-            <p className="text-xs text-[#545861]">{activity.entityName}</p>
+            <p className="text-xs text-secondary">{activity.entityName}</p>
           </div>
           <button
             type="button"
             aria-label="Tutup modal"
             onClick={onClose}
-            className="rounded-[6px] p-1.5 text-[#545861] hover:bg-[#efede6]"
+            className="rounded-[6px] p-1.5 text-secondary hover:bg-subtle"
           >
             <X className="h-4 w-4" />
           </button>
@@ -88,33 +86,34 @@ export function VisitActionModal({
           {error && (
             <div
               role="alert"
-              className="rounded-[6px] border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-sm text-[#991b1b]"
+              className="rounded-[6px] border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-dark"
             >
               {error}
             </div>
           )}
 
-          <div className="rounded-[8px] border border-[#efede6] bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#545861] flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-[8px] border border-subtle bg-surface-muted px-3.5 py-2.5 text-xs text-secondary flex flex-wrap items-center justify-between gap-2">
             <span>
               {activity.entityType} • {activity.region}
             </span>
-            <span className="font-mono-data font-medium text-[#17191c]">
+            <span className="font-mono-data font-medium text-ink">
               {activity.visitDate}
             </span>
           </div>
 
           <div className="space-y-2">
-            <span className="block text-sm font-medium text-[#17191c]">
+            <span className="block text-sm font-medium text-ink">
               Status Kunjungan
             </span>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
+                aria-pressed={status === 'VISITED'}
                 onClick={() => setStatus('VISITED')}
                 className={`flex items-center justify-center gap-2 rounded-[6px] border px-3 py-2.5 text-xs font-semibold transition-colors ${
                   status === 'VISITED'
-                    ? 'border-[#0f7b55] bg-[#e5f5ed] text-[#0c593e]'
-                    : 'border-[#dedad0] bg-white text-[#545861] hover:bg-[#faf9f5]'
+                    ? 'border-visited bg-visited-soft text-visited-dark ring-2 ring-visited/20'
+                    : 'border-border bg-surface text-secondary hover:bg-surface-muted'
                 }`}
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -122,11 +121,12 @@ export function VisitActionModal({
               </button>
               <button
                 type="button"
+                aria-pressed={status === 'NOT_VISITED'}
                 onClick={() => setStatus('NOT_VISITED')}
                 className={`flex items-center justify-center gap-2 rounded-[6px] border px-3 py-2.5 text-xs font-semibold transition-colors ${
                   status === 'NOT_VISITED'
-                    ? 'border-[#b45309] bg-[#fef3c7] text-[#92400e]'
-                    : 'border-[#dedad0] bg-white text-[#545861] hover:bg-[#faf9f5]'
+                    ? 'border-pending bg-pending-soft text-pending-dark ring-2 ring-pending/20'
+                    : 'border-border bg-surface text-secondary hover:bg-surface-muted'
                 }`}
               >
                 <Clock3 className="h-4 w-4" aria-hidden="true" />
@@ -136,7 +136,7 @@ export function VisitActionModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="action-sales" className="block text-sm font-medium text-[#17191c]">
+            <label htmlFor="action-sales" className="block text-sm font-medium text-ink">
               Nama Sales yang Melakukan Kunjungan
             </label>
             <input
@@ -145,22 +145,22 @@ export function VisitActionModal({
               value={salesName}
               onChange={(e) => setSalesName(e.target.value)}
               placeholder="Masukkan nama sales"
-              className="w-full rounded-[6px] border border-[#dedad0] bg-white px-3 py-2 text-sm text-[#17191c] focus:border-[#0e5a56] focus:outline-none"
+              className="w-full rounded-[6px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#efede6]">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-subtle">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[6px] border border-[#dedad0] bg-white px-4 py-2 text-sm font-medium text-[#17191c] hover:bg-[#efede6]"
+              className="rounded-[6px] border border-border bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-subtle"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-[6px] bg-[#0e5a56] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a4643] disabled:opacity-60"
+              className="rounded-[6px] bg-primary px-4 py-2 text-sm font-semibold text-surface hover:bg-primary-hover disabled:opacity-60"
             >
               {submitting ? 'Menyimpan...' : 'Simpan Perubahan'}
             </button>
