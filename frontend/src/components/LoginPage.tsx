@@ -1,33 +1,40 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowRight, KeyRound, Lock, MapPin, ShieldCheck, UserCheck } from 'lucide-react';
-import { ApiError } from '../api/client';
-import { useAuth } from '../context/AuthContext';
+import { useState, type FormEvent } from "react";
+import {
+  ArrowRight,
+  KeyRound,
+  Lock,
+  MapPin,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
+import { ApiError } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 
 const DEMO_ACCOUNTS = [
   {
-    label: 'Sales — Bandung/Area',
-    name: 'Andi Pratama',
-    email: 'andi.sales@visitflow.test',
-    password: 'password123',
+    label: "Sales — Bandung/Area",
+    name: "Andi Pratama",
+    email: "andi.sales@visitflow.test",
+    password: "password123",
   },
   {
-    label: 'Sales — Jakarta/Area',
-    name: 'Siti Rahma',
-    email: 'siti.sales@visitflow.test',
-    password: 'password123',
+    label: "Sales — Jakarta/Area",
+    name: "Siti Rahma",
+    email: "siti.sales@visitflow.test",
+    password: "password123",
   },
   {
-    label: 'Koordinator Lapangan',
-    name: 'Budi Santoso',
-    email: 'budi.koor@visitflow.test',
-    password: 'password123',
+    label: "Koordinator Lapangan",
+    name: "Budi Santoso",
+    email: "budi.koor@visitflow.test",
+    password: "password123",
   },
 ];
 
 export function LoginPage() {
   const { login } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -36,7 +43,7 @@ export function LoginPage() {
     setError(null);
 
     if (!email.trim() || !password) {
-      setError('Email dan kata sandi wajib diisi.');
+      setError("Email dan kata sandi wajib diisi.");
       return;
     }
 
@@ -47,7 +54,7 @@ export function LoginPage() {
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError('Tidak dapat terhubung ke server API.');
+        setError("Tidak dapat terhubung ke server API.");
       }
     } finally {
       setSubmitting(false);
@@ -74,15 +81,17 @@ export function LoginPage() {
               Visit Flow
             </h1>
             <p className="text-base text-secondary leading-relaxed max-w-md">
-              Sistem rencana dan pencatatan realisasi kunjungan lapangan untuk entitas B2G &amp; B2B.
-              Terintegrasi autentikasi JWT dan validasi backend SQLite.
+              Sistem rencana dan pencatatan realisasi kunjungan lapangan.
             </p>
           </div>
 
           <div className="rounded-[10px] border border-border bg-subtle/70 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink">
-                <KeyRound className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <KeyRound
+                  className="h-3.5 w-3.5 text-primary"
+                  aria-hidden="true"
+                />
                 <span>Petunjuk Akun Demo</span>
               </div>
               <span className="font-mono-data text-[11px] text-secondary">
@@ -100,7 +109,10 @@ export function LoginPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-ink flex items-center gap-1.5">
-                      <UserCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      <UserCheck
+                        className="h-3.5 w-3.5 text-primary"
+                        aria-hidden="true"
+                      />
                       {acc.name}
                     </span>
                     <span className="text-[11px] font-medium text-primary">
@@ -124,10 +136,9 @@ export function LoginPage() {
                 <Lock className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-ink">Masuk ke Workspace</h2>
-                <p className="text-xs text-secondary">
-                  Semua endpoint API dilindungi autentikasi token
-                </p>
+                <h2 className="text-lg font-semibold text-ink">
+                  Masuk ke Workspace
+                </h2>
               </div>
             </div>
 
@@ -142,7 +153,10 @@ export function LoginPage() {
               )}
 
               <div className="space-y-1.5">
-                <label htmlFor="login-email" className="block text-sm font-medium text-ink">
+                <label
+                  htmlFor="login-email"
+                  className="block text-sm font-medium text-ink"
+                >
                   Email Akun
                 </label>
                 <input
@@ -158,7 +172,10 @@ export function LoginPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="login-password" className="block text-sm font-medium text-ink">
+                <label
+                  htmlFor="login-password"
+                  className="block text-sm font-medium text-ink"
+                >
                   Kata Sandi
                 </label>
                 <input
@@ -178,14 +195,22 @@ export function LoginPage() {
                 disabled={submitting}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-[6px] bg-primary px-4 py-2.5 text-sm font-semibold text-surface transition-colors hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
-                <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Visit Flow'}</span>
+                <span>
+                  {submitting ? "Memverifikasi..." : "Masuk ke Visit Flow"}
+                </span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
 
             <div className="mt-5 pt-4 border-t border-subtle flex items-center gap-2 text-xs text-secondary">
-              <ShieldCheck className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
-              <span>Data kunjungan menggunakan data seed fiktif untuk simulasi operasional.</span>
+              <ShieldCheck
+                className="h-4 w-4 text-primary shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                Data kunjungan menggunakan data seed fiktif untuk simulasi
+                operasional.
+              </span>
             </div>
           </div>
         </section>
