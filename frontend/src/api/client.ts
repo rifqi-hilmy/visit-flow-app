@@ -1,4 +1,9 @@
-import type { User } from '../types/visit';
+import type {
+  ActivityFilters,
+  ActivitySummary,
+  User,
+  VisitActivity,
+} from '../types/visit';
 
 const TOKEN_STORAGE_KEY = 'visit_flow_token';
 
@@ -87,4 +92,18 @@ export async function loginRequest(
 
 export async function fetchMe(): Promise<{ user: User }> {
   return requestJson('/api/auth/me');
+}
+
+export async function fetchActivities(
+  filters: ActivityFilters,
+): Promise<{ data: VisitActivity[]; summary: ActivitySummary }> {
+  const params = new URLSearchParams();
+  if (filters.segment) params.set('segment', filters.segment);
+  if (filters.status) params.set('status', filters.status);
+  if (filters.from) params.set('from', filters.from);
+  if (filters.to) params.set('to', filters.to);
+  if (filters.search.trim()) params.set('search', filters.search.trim());
+
+  const qs = params.toString();
+  return requestJson(`/api/activities${qs ? `?${qs}` : ''}`);
 }

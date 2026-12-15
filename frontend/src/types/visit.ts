@@ -8,3 +8,33 @@ export interface User {
   name: string;
   role: UserRole;
 }
+
+export interface VisitActivity {
+  id: string;
+  entityId: string;
+  entityName: string;
+  entityType: string;
+  segment: Segment;
+  region: string;
+  visitDate: string;
+  status: VisitStatus;
+  salesName: string;
+  createdByUserId: string;
+  visitedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActivitySummary {
+  total: number;
+  visited: number;
+  notVisited: number;
+}
+
+export interface ActivityFilters {
+  segment: '' | Segment;
+  status: '' | VisitStatus;
+  from: string;
+  to: string;
+  search: string;
+}

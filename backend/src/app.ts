@@ -2,7 +2,9 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { env } from './config/env.js';
+import { createActivitiesRouter } from './routes/activities.routes.js';
 import { createAuthRouter } from './routes/auth.routes.js';
+import { AppError } from './services/visit.service.js';
 
 export function createApp(db: DatabaseSync) {
   const app = express();
@@ -22,6 +24,7 @@ export function createApp(db: DatabaseSync) {
   });
 
   app.use('/api/auth', createAuthRouter(db));
+  app.use('/api/activities', createActivitiesRouter(db));
 
   app.use((_req, res) => {
     res.status(404).json({
@@ -33,6 +36,17 @@ export function createApp(db: DatabaseSync) {
   });
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof AppError) {
+      res.status(err.statusCode).json({
+        error: {
+          code: err.code,
+          message: err.message,
+          ...(err.details ? { details: err.details } : {}),
+        },
+      });
+      return;
+    }
+
     if (err instanceof SyntaxError && 'body' in err) {
       res.status(400).json({
         error: {
