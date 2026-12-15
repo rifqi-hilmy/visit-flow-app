@@ -1,10 +1,20 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type {
   ActivitySummary,
+  Entity,
+  EntityOption,
   Segment,
   VisitActivity,
   VisitStatus,
 } from '../types.js';
+
+interface EntityRow {
+  id: string;
+  name: string;
+  type: string;
+  segment: Segment;
+  region: string;
+}
 
 interface ActivityRow {
   id: string;
@@ -27,6 +37,11 @@ export interface ActivityFilters {
   status?: VisitStatus;
   from?: string;
   to?: string;
+  search?: string;
+}
+
+export interface EntityFilters {
+  segment?: Segment;
   search?: string;
 }
 
@@ -113,4 +128,89 @@ export function listActivities(
       notVisited: data.length - visited,
     },
   };
+}
+
+function buildEntityWhere(filters: EntityFilters, nameColumn: string): {
+  whereClause: string;
+  params: SQLInputValue[];
+} {
+  const conditions: string[] = [];
+  const params: SQLInputValue[] = [];
+
+  if (filters.segment) {
+    conditions.push('segment = ?');
+    params.push(filters.segment);
+  }
+  if (filters.search) {
+    conditions.push(`LOWER(${nameColumn}) LIKE LOWER(?) ESCAPE '\\'`);
+    params.push(`%${escapeLike(filters.search)}%`);
+  }
+
+  return {
+    whereClause: conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '',
+    params,
+  };
+}
+
+function deduplicateEntities(
+  rows: Array<Entity & { source: 'MASTER' | 'HISTORY_FALLBACK' }>,
+): EntityOption[] {
+  const seenIds = new Set<string>();
+  const seenSignatures = new Set<string>();
+  const unique: Array<Entity & { source: 'MASTER' | 'HISTORY_FALLBACK' }> = [];
+
+  for (const row of rows) {
+    const signature = `${row.name.trim().toLowerCase()}|${row.type.trim().toLowerCase()}|${row.segment}`;
+    if (seenIds.has(row.id) || seenSignatures.has(signature)) {
+      continue;
+    }
+    seenIds.add(row.id);
+    seenSignatures.add(signature);
+    unique.push(row);
+  }
+
+  const nameCounts = new Map<string, number>();
+  for (const item of unique) {
+    const normalized = item.name.trim().toLowerCase();
+    nameCounts.set(normalized, (nameCounts.get(normalized) ?? 0) + 1);
+  }
+
+  return unique.map((item) => {
+    const hasSimilarName = (nameCounts.get(item.name.trim().toLowerCase()) ?? 0) > 1;
+    return {
+      ...item,
+      displayLabel: hasSimilarName ? `${item.name} (${item.type})` : `${item.name} — ${item.type}`,
+    };
+  });
+}
+
+export function listEntities(db: DatabaseSync, filters: EntityFilters): EntityOption[] {
+  const masterFilter = buildEntityWhere(filters, 'name');
+  const masterRows = db
+    .prepare(
+      `SELECT id, name, type, segment, region
+       FROM entities
+       ${masterFilter.whereClause}
+       ORDER BY name ASC, type ASC`,
+    )
+    .all(...masterFilter.params) as unknown as EntityRow[];
+
+  if (masterRows.length > 0) {
+    return deduplicateEntities(masterRows.map((row) => ({ ...row, source: 'MASTER' as const })));
+  }
+
+  // Fallback to distinct entities from visit history when master data has no match.
+  const historyFilter = buildEntityWhere(filters, 'entity_name');
+  const historyRows = db
+    .prepare(
+      `SELECT DISTINCT entity_id AS id, entity_name AS name, entity_type AS type, segment, region
+       FROM visit_activities
+       ${historyFilter.whereClause}
+       ORDER BY entity_name ASC, entity_type ASC`,
+    )
+    .all(...historyFilter.params) as unknown as EntityRow[];
+
+  return deduplicateEntities(
+    historyRows.map((row) => ({ ...row, source: 'HISTORY_FALLBACK' as const })),
+  );
 }

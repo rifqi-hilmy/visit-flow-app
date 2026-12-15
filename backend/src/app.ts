@@ -4,6 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { env } from './config/env.js';
 import { createActivitiesRouter } from './routes/activities.routes.js';
 import { createAuthRouter } from './routes/auth.routes.js';
+import { createEntitiesRouter } from './routes/entities.routes.js';
 import { AppError } from './services/visit.service.js';
 
 export function createApp(db: DatabaseSync) {
@@ -25,6 +26,7 @@ export function createApp(db: DatabaseSync) {
 
   app.use('/api/auth', createAuthRouter(db));
   app.use('/api/activities', createActivitiesRouter(db));
+  app.use('/api/entities', createEntitiesRouter(db));
 
   app.use((_req, res) => {
     res.status(404).json({

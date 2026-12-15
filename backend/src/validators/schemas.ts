@@ -33,3 +33,8 @@ export const activitiesQuerySchema = z
     message: 'Tanggal mulai (from) tidak boleh lebih besar dari tanggal akhir (to)',
     path: ['from'],
   });
+
+export const entitiesQuerySchema = z.object({
+  segment: z.enum(['B2G', 'B2B'], { message: 'Segmen harus B2G atau B2B' }).optional(),
+  search: z.string().trim().max(100, 'Kata kunci pencarian terlalu panjang').optional(),
+});
