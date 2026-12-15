@@ -1,9 +1,10 @@
 import cors from 'cors';
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { env } from './config/env.js';
+import { createAuthRouter } from './routes/auth.routes.js';
 
-export function createApp(_db?: DatabaseSync) {
+export function createApp(db: DatabaseSync) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -20,11 +21,32 @@ export function createApp(_db?: DatabaseSync) {
     res.json({ status: 'ok' });
   });
 
+  app.use('/api/auth', createAuthRouter(db));
+
   app.use((_req, res) => {
     res.status(404).json({
       error: {
         code: 'NOT_FOUND',
         message: 'Endpoint tidak ditemukan',
+      },
+    });
+  });
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof SyntaxError && 'body' in err) {
+      res.status(400).json({
+        error: {
+          code: 'INVALID_JSON',
+          message: 'Format JSON pada request body tidak valid',
+        },
+      });
+      return;
+    }
+
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Terjadi kesalahan internal pada server',
       },
     });
   });
