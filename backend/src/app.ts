@@ -1,8 +1,9 @@
 import cors from 'cors';
 import express from 'express';
+import type { DatabaseSync } from 'node:sqlite';
 import { env } from './config/env.js';
 
-export function createApp() {
+export function createApp(_db?: DatabaseSync) {
   const app = express();
   app.disable('x-powered-by');
 
